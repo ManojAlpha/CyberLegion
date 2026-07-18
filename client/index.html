@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>CyberLegion &mdash; AI Command Center</title>
+<meta name="description" content="CyberLegion AI &mdash; unified crime intelligence and citizen assistance platform." />
+
+<!-- Google Fonts: Sora (display), Inter (body/UI), JetBrains Mono (data/mono) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Material Symbols -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,-50..200" />
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     LOADING SCREEN
+============================================================= -->
+<div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+  <div class="loading-inner">
+    <div class="loading-badge">
+      <svg viewBox="0 0 100 100" class="badge-svg" aria-hidden="true">
+        <circle cx="50" cy="50" r="44" class="badge-ring badge-ring--outer"></circle>
+        <circle cx="50" cy="50" r="34" class="badge-ring badge-ring--inner"></circle>
+        <path d="M50 20 L74 30 V52 C74 68 62 78 50 82 C38 78 26 68 26 52 V30 Z" class="badge-shield"></path>
+        <path d="M40 51 L47 58 L61 42" class="badge-check"></path>
+      </svg>
+      <div class="badge-sweep" aria-hidden="true"></div>
+    </div>
+    <p class="loading-word">CYBER<span>LEGION</span></p>
+    <div class="loading-bar-track">
+      <div class="loading-bar-fill" id="loading-bar-fill"></div>
+    </div>
+    <p class="loading-status" id="loading-status">Initializing secure session&hellip;</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     AMBIENT BACKGROUND LAYER
+============================================================= -->
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-gradient"></div>
+  <div class="bg-grid"></div>
+  <canvas id="particle-canvas" class="bg-particles"></canvas>
+  <div class="blob blob--1"></div>
+  <div class="blob blob--2"></div>
+  <div class="blob blob--3"></div>
+  <div class="bg-vignette"></div>
+</div>
+
+<!-- ============================================================
+     APP SHELL
+============================================================= -->
+<div class="app-shell">
+
+  <!-- ---------- SIDEBAR ---------- -->
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" class="brand-svg">
+            <path d="M20 4 L34 10 V20 C34 29 28 35 20 38 C12 35 6 29 6 20 V10 Z" class="brand-shield"></path>
+            <circle cx="20" cy="19" r="6.5" class="brand-dot"></circle>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">CyberLegion</span>
+          <span class="brand-tag">AI Command Center</span>
+        </span>
+      </div>
+      <button class="icon-btn sidebar-collapse-btn" id="sidebar-toggle" aria-label="Collapse sidebar">
+        <span class="material-symbols-rounded" aria-hidden="true">left_panel_close</span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Sections">
+      <ul class="nav-list">
+        <li>
+          <a href="#" class="nav-item is-active" data-section="home" data-label="AI Assistant">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">auto_awesome</span>
+            <span class="nav-label">AI Assistant</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-section="dashboard" data-label="Dashboard">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">space_dashboard</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-section="crime-map" data-label="Crime Map">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">map</span>
+            <span class="nav-label">Crime Map</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-section="reports" data-label="Reports">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">description</span>
+            <span class="nav-label">Reports</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-section="analytics" data-label="Analytics">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">monitoring</span>
+            <span class="nav-label">Analytics</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-section="search-fir" data-label="Search FIR">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">manage_search</span>
+            <span class="nav-label">Search FIR</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-section="settings" data-label="Settings">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">tune</span>
+            <span class="nav-label">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="cmd-k-btn" id="open-command-palette" aria-label="Open command palette">
+        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+        <span class="cmd-k-label">Quick search</span>
+        <span class="cmd-k-keys"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+      </button>
+      <button class="cmd-k-btn" id="sidebar-logout-btn" aria-label="Log out">
+        <span class="material-symbols-rounded" aria-hidden="true">logout</span>
+        <span class="cmd-k-label">Log out</span>
+      </button>
+      <div class="sidebar-user">
+        <span class="user-avatar" aria-hidden="true">AS</span>
+        <span class="user-meta">
+          <span class="user-name">Insp. A. Sharma</span>
+          <span class="user-role">
+            <span class="status-dot" aria-hidden="true"></span>
+            On duty
+          </span>
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile sidebar scrim -->
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+  <!-- ---------- MAIN ---------- -->
+  <div class="main-area">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="icon-btn hamburger-btn" id="hamburger-btn" aria-label="Open menu">
+        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+      </button>
+      <div class="topbar-title" id="topbar-title">
+        <span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
+        AI Assistant
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="topbar-search-btn" aria-label="Search (Ctrl+K)">
+          <span class="material-symbols-rounded" aria-hidden="true">search</span>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button class="icon-btn" id="notif-btn" aria-label="Notifications" aria-expanded="false">
+            <span class="material-symbols-rounded" aria-hidden="true">notifications</span>
+            <span class="icon-badge" id="notif-badge" aria-hidden="true">3</span>
+          </button>
+          <div class="dropdown-panel glass-card" id="notif-panel" hidden role="dialog" aria-label="Notifications">
+            <div class="dropdown-header">Notifications</div>
+            <ul class="notif-list" id="notif-list"></ul>
+          </div>
+        </div>
+
+        <div class="dropdown-wrap">
+          <button class="icon-btn topbar-avatar" id="account-btn" aria-label="Account" aria-expanded="false">AS</button>
+          <div class="dropdown-panel glass-card dropdown-panel--account" id="account-panel" hidden role="dialog" aria-label="Profile">
+            <div class="profile-header">
+              <span class="user-avatar user-avatar--lg" aria-hidden="true">AS</span>
+              <button type="button" class="icon-btn profile-close-btn" id="profile-close-btn" aria-label="Close profile">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              </button>
+            </div>
+            <div class="profile-name">Inspector A. Sharma</div>
+            <div class="profile-role">Inspector &middot; Karnataka State Police</div>
+
+            <dl class="profile-details">
+              <div class="profile-row">
+                <dt>Badge ID</dt>
+                <dd>KSP-1024</dd>
+              </div>
+              <div class="profile-row">
+                <dt>Role</dt>
+                <dd>Inspector</dd>
+              </div>
+              <div class="profile-row">
+                <dt>Status</dt>
+                <dd><span class="status-dot" aria-hidden="true"></span> On Duty</dd>
+              </div>
+              <div class="profile-row">
+                <dt>Police Station</dt>
+                <dd>Bengaluru City</dd>
+              </div>
+              <div class="profile-row">
+                <dt>Last Login</dt>
+                <dd id="profile-last-login">Today 09:15 AM</dd>
+              </div>
+            </dl>
+
+            <ul class="account-list">
+              <li><a href="#" class="account-item" data-section="settings"><span class="material-symbols-rounded" aria-hidden="true">tune</span> Settings</a></li>
+              <li><button type="button" class="account-item" id="logout-btn"><span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ---------- HOME / CHAT VIEW ---------- -->
+    <main class="view view--home is-active" id="view-home" aria-label="AI Assistant">
+
+      <div class="chat-scroll" id="chat-scroll">
+
+        <!-- Welcome + quick cards (hidden after first message) -->
+        <section class="welcome-block" id="welcome-block">
+          <div class="welcome-orb" aria-hidden="true">
+            <div class="orb-core"></div>
+            <div class="orb-ring orb-ring--1"></div>
+            <div class="orb-ring orb-ring--2"></div>
+            <div class="orb-sweep"></div>
+          </div>
+          <h1 class="welcome-heading">CyberLegion AI</h1>
+          <p class="welcome-sub">Welcome back, <span id="welcome-username">Inspector Sharma</span> <span aria-hidden="true">👋</span></p>
+          <p class="welcome-question">What&rsquo;s today&rsquo;s agenda?</p>
+
+          <div class="quick-cards" id="quick-cards">
+            <button class="glass-card quick-card" data-prompt="Open the crime dashboard and summarize today's key metrics.">
+              <span class="quick-card-icon material-symbols-rounded" aria-hidden="true">space_dashboard</span>
+              <span class="quick-card-title">Crime Dashboard</span>
+              <span class="quick-card-sub">Live district overview</span>
+            </button>
+            <button class="glass-card quick-card" data-prompt="Show me the crime map with hotspots for this week.">
+              <span class="quick-card-icon material-symbols-rounded" aria-hidden="true">map</span>
+              <span class="quick-card-title">Crime Map</span>
+              <span class="quick-card-sub">Geo hotspot view</span>
+            </button>
+            <button class="glass-card quick-card" data-prompt="Help me generate a new incident report.">
+              <span class="quick-card-icon material-symbols-rounded" aria-hidden="true">description</span>
+              <span class="quick-card-title">Reports</span>
+              <span class="quick-card-sub">Draft &amp; file instantly</span>
+            </button>
+            <button class="glass-card quick-card" data-prompt="Show analytics trends for cyber crime cases this month.">
+              <span class="quick-card-icon material-symbols-rounded" aria-hidden="true">monitoring</span>
+              <span class="quick-card-title">Analytics</span>
+              <span class="quick-card-sub">Trends &amp; patterns</span>
+            </button>
+            <button class="glass-card quick-card" data-prompt="Search FIR number 2026/BLR/00417 and show me the current status.">
+              <span class="quick-card-icon material-symbols-rounded" aria-hidden="true">manage_search</span>
+              <span class="quick-card-title">Search FIR</span>
+              <span class="quick-card-sub">Lookup by number</span>
+            </button>
+            <button class="glass-card quick-card" data-prompt="I have a few urgent questions, can you assist me right now?">
+              <span class="quick-card-icon material-symbols-rounded" aria-hidden="true">forum</span>
+              <span class="quick-card-title">Ask AI</span>
+              <span class="quick-card-sub">Open conversation</span>
+            </button>
+          </div>
+
+          <div class="quick-actions" id="quick-actions" aria-label="Quick actions">
+            <button class="chip" data-prompt="Take me to the dashboard.">
+              <span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span> Dashboard
+            </button>
+            <button class="chip" data-prompt="Open the live crime map.">
+              <span class="material-symbols-rounded" aria-hidden="true">map</span> Crime Map
+            </button>
+            <button class="chip" data-prompt="Explain relevant cyber laws for online financial fraud in India.">
+              <span class="material-symbols-rounded" aria-hidden="true">gavel</span> Cyber Laws
+            </button>
+            <button class="chip" data-prompt="Generate a report for a reported cyber fraud incident.">
+              <span class="material-symbols-rounded" aria-hidden="true">note_add</span> Generate Report
+            </button>
+            <button class="chip" data-prompt="Check whether this link is safe: http://example.com/verify-account">
+              <span class="material-symbols-rounded" aria-hidden="true">link</span> Check Link
+            </button>
+            <button class="chip" data-prompt="Search FIR by complainant name Rahul Verma.">
+              <span class="material-symbols-rounded" aria-hidden="true">manage_search</span> Search FIR
+            </button>
+          </div>
+        </section>
+
+        <!-- Chat message thread -->
+        <div class="chat-thread" id="chat-thread" aria-live="polite"></div>
+
+        <!-- Thinking indicator -->
+        <div class="thinking-row" id="thinking-row" hidden>
+          <span class="avatar avatar--ai" aria-hidden="true">
+            <span class="material-symbols-rounded">shield</span>
+          </span>
+          <div class="thinking-bubble glass-card">
+            <span class="thinking-text">CyberLegion is analysing</span>
+            <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ---------- INPUT BAR ---------- -->
+      <div class="input-dock">
+        <form class="input-bar glass-card" id="input-form">
+
+          <div class="input-bar-row">
+            <button type="button" class="lang-select" id="lang-select" aria-haspopup="listbox" aria-expanded="false">
+              <span class="material-symbols-rounded" aria-hidden="true">language</span>
+              <span id="lang-select-label">English</span>
+              <span class="material-symbols-rounded lang-caret" aria-hidden="true">expand_more</span>
+            </button>
+            <ul class="lang-menu" id="lang-menu" role="listbox" aria-label="Choose input language" hidden>
+              <li role="option" data-lang="en" data-label="English" aria-selected="true">English</li>
+              <li role="option" data-lang="kn" data-label="ಕನ್ನಡ" aria-selected="false">ಕನ್ನಡ</li>
+            </ul>
+
+            <textarea
+              id="chat-input"
+              class="chat-textarea"
+              rows="1"
+              placeholder="Message CyberLegion AI&hellip;"
+              aria-label="Message CyberLegion AI"
+            ></textarea>
+
+            <div class="input-bar-actions">
+              <button type="button" class="icon-btn mic-btn" id="mic-btn" aria-label="Start voice input" aria-pressed="false">
+                <span class="material-symbols-rounded" aria-hidden="true">mic</span>
+                <span class="mic-pulse" aria-hidden="true"></span>
+              </button>
+              <button type="submit" class="send-btn" id="send-btn" aria-label="Send message" disabled>
+                <span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="listening-strip" id="listening-strip" hidden>
+            <span class="listening-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="listening-text">Listening&hellip;</span>
+            <button type="button" class="listening-stop" id="listening-stop">Stop</button>
+          </div>
+        </form>
+        <p class="input-hint">CyberLegion AI can make mistakes. Verify critical information before action. &middot; <kbd>Enter</kbd> to send, <kbd>Shift</kbd>+<kbd>Enter</kbd> for new line</p>
+      </div>
+
+    </main>
+
+    <!-- ---------- OTHER SECTIONS (placeholder command views) ---------- -->
+    <main class="view" id="view-dashboard" aria-label="Dashboard">
+      <div class="section-header">
+        <h2>Crime Dashboard</h2>
+        <p>Live overview across all active jurisdictions.</p>
+      </div>
+      <div class="stat-grid">
+        <div class="glass-card stat-card">
+          <span class="stat-label">Active Cases</span>
+          <span class="stat-value">1,284</span>
+          <span class="stat-delta stat-delta--up"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span> 4.2%</span>
+        </div>
+        <div class="glass-card stat-card">
+          <span class="stat-label">Resolved (30d)</span>
+          <span class="stat-value">958</span>
+          <span class="stat-delta stat-delta--up"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span> 7.8%</span>
+        </div>
+        <div class="glass-card stat-card">
+          <span class="stat-label">FIRs Filed Today</span>
+          <span class="stat-value">63</span>
+          <span class="stat-delta stat-delta--down"><span class="material-symbols-rounded" aria-hidden="true">trending_down</span> 1.1%</span>
+        </div>
+        <div class="glass-card stat-card">
+          <span class="stat-label">Cyber Alerts</span>
+          <span class="stat-value">27</span>
+          <span class="stat-delta stat-delta--up"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span> 12.4%</span>
+        </div>
+      </div>
+      <div class="section-subheader">Recent Cases</div>
+      <div class="data-list" id="dashboard-cases"></div>
+    </main>
+
+    <main class="view" id="view-crime-map" aria-label="Crime Map">
+      <div class="section-header">
+        <h2>Crime Map</h2>
+        <p>Geo-distributed incident hotspots, updated in real time.</p>
+      </div>
+      <div class="data-list" id="crime-map-hotspots"></div>
+    </main>
+
+    <main class="view" id="view-reports" aria-label="Reports">
+      <div class="section-header">
+        <h2>Reports</h2>
+        <p>Draft, review, and file official reports.</p>
+      </div>
+      <div class="data-list" id="reports-list"></div>
+    </main>
+
+    <main class="view" id="view-analytics" aria-label="Analytics">
+      <div class="section-header">
+        <h2>Analytics</h2>
+        <p>Trends, patterns, and forecasting across case categories.</p>
+      </div>
+      <div class="glass-card table-panel">
+        <table class="data-table" id="analytics-table"></table>
+      </div>
+    </main>
+
+    <main class="view" id="view-search-fir" aria-label="Search FIR">
+      <div class="section-header">
+        <h2>Search FIR</h2>
+        <p>Look up a First Information Report by number, name, station, or case type.</p>
+      </div>
+      <form class="fir-search-bar glass-card" id="fir-search-form">
+        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+        <input type="text" id="fir-search-input" class="fir-search-input" placeholder="FIR number, victim, accused, station, or case type…" aria-label="Search FIR records" autocomplete="off" />
+      </form>
+      <div class="data-list" id="fir-results"></div>
+    </main>
+
+    <main class="view" id="view-settings" aria-label="Settings">
+      <div class="section-header">
+        <h2>Settings</h2>
+        <p>Preferences for this workspace.</p>
+      </div>
+      <div class="glass-card placeholder-panel">
+        <span class="material-symbols-rounded placeholder-icon" aria-hidden="true">tune</span>
+        <p>Settings module loads here.</p>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     COMMAND PALETTE
+============================================================= -->
+<div class="command-overlay" id="command-overlay" hidden>
+  <div class="command-palette glass-card" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="command-input-row">
+      <span class="material-symbols-rounded" aria-hidden="true">search</span>
+      <input type="text" id="command-input" class="command-input" placeholder="Search anything&hellip;" aria-label="Search anything" autocomplete="off" />
+      <kbd class="command-esc">Esc</kbd>
+    </div>
+    <ul class="command-list" id="command-list" role="listbox" aria-label="Results"></ul>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
